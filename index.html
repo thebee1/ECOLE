@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="no-referrer" />
 <title>Groupe Scolaire Les Étoiles — Abidjan</title>
 <meta name="description" content="Groupe Scolaire Les Étoiles à Abidjan : excellence, discipline, réussite. Préinscription en ligne, espace élève, actualités." />
 <meta name="theme-color" content="#126b45" />
@@ -504,7 +505,7 @@ footer a:hover{color:#ffc174}
     <div class="section-head">
       <div class="kicker">Inscriptions</div>
       <h2>Préinscription en ligne</h2>
-      <p>Préinscription en mode démonstration : aucune demande n'est transmise au secrétariat.</p>
+      <p>Votre demande est transmise à l’établissement et enregistrée dans Supabase.</p>
     </div>
     <form class="form" id="preinscription-form">
       <div class="row">
@@ -534,7 +535,7 @@ footer a:hover{color:#ffc174}
       <div class="field">
         <label style="display:flex;gap:.5rem;align-items:flex-start;font-weight:500">
           <input type="checkbox" required style="margin-top:.25rem" />
-          <span>J'accepte que mes informations soient utilisées pour le traitement de la préinscription. (Aucune donnée n'est partagée à des tiers.)</span>
+          <span>J’accepte que mes informations soient transmises à l’établissement pour le traitement de la préinscription.</span>
         </label>
       </div>
       <div class="msg" id="preinsc-msg"></div>
@@ -577,7 +578,7 @@ footer a:hover{color:#ffc174}
     <div class="section-head">
       <div class="kicker">Nous joindre</div>
       <h2>Contact</h2>
-      <p>Une question ? Retrouvez nos coordonnées. Le formulaire ci-dessous est une démonstration locale.</p>
+      <p>Une question ? Retrouvez nos coordonnées ou écrivez à l’établissement.</p>
     </div>
     <div class="grid-2">
       <div class="card">
@@ -677,14 +678,13 @@ footer a:hover{color:#ffc174}
 <script src="supabase-config.js"></script>
 <script>
 /* =========================================================
-   DONNÉES DE DÉMONSTRATION (persistées en localStorage)
+   DONNÉES CHARGÉES DEPUIS SUPABASE (mémoire de la page)
    ========================================================= */
-const STORAGE_KEY = 'ecole_les_etoiles_db_v1';
-
-const DEFAULT_DB = {
+function createEmptyDB(){
+  return {
   config: {
-    ecole: 'Groupe Scolaire Les Étoiles',
-    ville: 'Abidjan',
+    ecole: '',
+    ville: '',
     devise: 'FCFA',
     trimestres: 3,
     baremeMentions: [
@@ -695,113 +695,173 @@ const DEFAULT_DB = {
       { min: 0,  label: 'Insuffisant', cls: 'm-i' }
     ]
   },
-  actualites: [
-    { id: 1, date: '2025-09-10', titre: 'Rentrée scolaire 2025-2026', resume: 'La rentrée aura lieu le 15 septembre 2025 pour tous les niveaux.', contenu: 'Les listes de classes seront affichées le 12 septembre dans le hall principal. Les élèves doivent se présenter en uniforme complet avec leurs fournitures.' },
-    { id: 2, date: '2025-08-25', titre: 'Résultats exceptionnels au BAC 2025', resume: '98 % de réussite, dont 42 mentions Très Bien.', contenu: 'Félicitations à nos 180 candidats. La cérémonie de remise des diplômes aura lieu le 5 octobre à 10h dans la cour d\'honneur.' },
-    { id: 3, date: '2025-08-18', titre: 'Journée portes ouvertes', resume: 'Venez découvrir nos locaux et rencontrer l\'équipe pédagogique le 30 août.', contenu: 'De 9h à 16h, visites guidées, présentation des filières et échanges avec les professeurs. Inscription gratuite.' }
-  ],
-  classes: [
-    { id: 1, nom: '6ᵉ A', niveau: '6ᵉ', prof: 'M. Kouassi' },
-    { id: 2, nom: '5ᵉ B', niveau: '5ᵉ', prof: 'Mme Diallo' },
-    { id: 3, nom: '4ᵉ A', niveau: '4ᵉ', prof: 'M. Traoré' },
-    { id: 4, nom: '3ᵉ C', niveau: '3ᵉ', prof: 'Mme Bamba' },
-    { id: 5, nom: 'Seconde A', niveau: 'Seconde', prof: 'M. Yao' },
-    { id: 6, nom: 'Terminale D', niveau: 'Terminale', prof: 'Mme Ndiaye' }
-  ],
-  matieres: [
-    { id: 1, nom: 'Mathématiques', coef: 4 },
-    { id: 2, nom: 'Français', coef: 4 },
-    { id: 3, nom: 'Anglais', coef: 2 },
-    { id: 4, nom: 'Histoire-Géographie', coef: 2 },
-    { id: 5, nom: 'Sciences Physiques', coef: 3 },
-    { id: 6, nom: 'SVT', coef: 2 },
-    { id: 7, nom: 'Philosophie', coef: 2 },
-    { id: 8, nom: 'EPS', coef: 1 }
-  ],
-  eleves: [
-    { id: 1, matricule: '2025-0001', nom: 'Koné', prenoms: 'Awa', sexe: 'F', classeId: 6, motDePasse: 'eleve123', dateNaissance: '2008-03-12' },
-    { id: 2, matricule: '2025-0002', nom: 'Diabaté', prenoms: 'Ibrahim', sexe: 'M', classeId: 6, motDePasse: 'eleve123', dateNaissance: '2008-07-04' },
-    { id: 3, matricule: '2025-0003', nom: 'Ouattara', prenoms: 'Fatoumata', sexe: 'F', classeId: 5, motDePasse: 'eleve123', dateNaissance: '2009-01-20' },
-    { id: 4, matricule: '2025-0004', nom: 'Kouamé', prenoms: 'Jean', sexe: 'M', classeId: 5, motDePasse: 'eleve123', dateNaissance: '2009-05-11' },
-    { id: 5, matricule: '2025-0005', nom: 'Bamba', prenoms: 'Aïcha', sexe: 'F', classeId: 4, motDePasse: 'eleve123', dateNaissance: '2010-09-30' },
-    { id: 6, matricule: '2025-0006', nom: 'Traoré', prenoms: 'Moussa', sexe: 'M', classeId: 4, motDePasse: 'eleve123', dateNaissance: '2010-12-02' },
-    { id: 7, matricule: '2025-0007', nom: 'Yao', prenoms: 'Grâce', sexe: 'F', classeId: 3, motDePasse: 'eleve123', dateNaissance: '2011-04-17' },
-    { id: 8, matricule: '2025-0008', nom: 'Ndiaye', prenoms: 'Cheikh', sexe: 'M', classeId: 3, motDePasse: 'eleve123', dateNaissance: '2011-08-22' },
-    { id: 9, matricule: '2025-0009', nom: 'Kouassi', prenoms: 'Marie', sexe: 'F', classeId: 2, motDePasse: 'eleve123', dateNaissance: '2012-02-14' },
-    { id: 10, matricule: '2025-0010', nom: 'Diallo', prenoms: 'Ousmane', sexe: 'M', classeId: 2, motDePasse: 'eleve123', dateNaissance: '2012-06-08' },
-    { id: 11, matricule: '2025-0011', nom: 'Gbagbo', prenoms: 'Estelle', sexe: 'F', classeId: 1, motDePasse: 'eleve123', dateNaissance: '2013-10-01' },
-    { id: 12, matricule: '2025-0012', nom: 'Soro', prenoms: 'Yann', sexe: 'M', classeId: 1, motDePasse: 'eleve123', dateNaissance: '2013-11-19' }
-  ],
-  notes: [], // générées ci-dessous
-  absences: [
-    { id: 1, eleveId: 1, date: '2025-10-03', motif: 'Maladie', justifiee: true },
-    { id: 2, eleveId: 1, date: '2025-11-12', motif: 'Raison familiale', justifiee: false },
-    { id: 3, eleveId: 2, date: '2025-10-20', motif: 'Rendez-vous médical', justifiee: true }
-  ],
-  paiements: [
-    { id: 1, eleveId: 1, montant: 250000, tranche: '1ᵉʳ versement', date: '2025-09-14', mode: 'Mobile Money' },
-    { id: 2, eleveId: 2, montant: 150000, tranche: '1ᵉʳ versement', date: '2025-09-15', mode: 'Espèces' }
-  ],
+  actualites: [],
+  classes: [],
+  matieres: [],
+  eleves: [],
+  notes: [],
+  absences: [],
+  paiements: [],
   preinscriptions: [],
   depenses: [],
   emplois: [],
   materiel: [],
-  gestionComptes: [],
-  utilisateurs: [],
-  historiqueNotes: []
-};
-
-/* Génération de notes fictives cohérentes */
-(function seedNotes(){
-  const db = DEFAULT_DB;
-  let nid = 1;
-  db.eleves.forEach(el => {
-    db.matieres.forEach(m => {
-      ['T1','T2','T3'].forEach(periode => {
-        if (periode === 'T3') return; // T3 non encore publié pour démo
-        const base = 8 + Math.floor(Math.random()*10); // 8..17
-        ['interro','devoir','compo'].forEach(type => {
-          if (Math.random() < 0.15) return; // quelques notes manquantes
-          const val = Math.max(0, Math.min(20, base + (Math.random()*4 - 2)));
-          db.notes.push({
-            id: nid++,
-            eleveId: el.id,
-            matiereId: m.id,
-            periode,
-            type,
-            valeur: Math.round(val*4)/4, // arrondi au 0.25
-            saisiPar: 'Professeur',
-            saisiLe: new Date().toISOString()
-          });
-        });
-      });
-    });
-  });
-  // Publication T1 et T2
-  db.publications = { T1: true, T2: true, T3: false };
-})();
+  publications: { T1: false, T2: false, T3: false }
+  };
+}
 
 /* =========================================================
    UTILITAIRES DB
    ========================================================= */
-function loadDB(){
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const db = JSON.parse(raw);
-      if (!Array.isArray(db.preinscriptions)) db.preinscriptions = [];
-      if (!Array.isArray(db.gestionComptes)) db.gestionComptes = [];
-      if (Array.isArray(db.utilisateurs)) {
-        db.utilisateurs = db.utilisateurs.filter(u => u.role !== 'admin');
-      }
-      return db;
-    }
-  } catch(e){ console.warn('DB corrompue, réinitialisation', e); }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
-  return JSON.parse(JSON.stringify(DEFAULT_DB));
+const SCHOOL_CLASS_LEVELS = ['6ᵉ', '5ᵉ', '4ᵉ', '3ᵉ', 'Seconde', 'Première', 'Terminale'];
+function normalizeSchoolClassLevel(value){
+  const cleaned = String(value || '').trim().replace(/\s+[A-Z]$/i, '');
+  const key = cleaned.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ᵉ/g, 'e').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const canonical = {
+    '6e': '6ᵉ', '6eme': '6ᵉ', '5e': '5ᵉ', '5eme': '5ᵉ',
+    '4e': '4ᵉ', '4eme': '4ᵉ', '3e': '3ᵉ', '3eme': '3ᵉ',
+    'seconde': 'Seconde', 'premiere': 'Première', '1ere': 'Première', 'terminale': 'Terminale'
+  };
+  return canonical[key] || cleaned;
 }
-function saveDB(db){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-let DB = loadDB();
+function normalizeSchoolClasses(classes){
+  const normalized = (Array.isArray(classes) ? classes : []).filter(item => item && typeof item === 'object').map(item => {
+    const level = normalizeSchoolClassLevel(item.niveau || item.nom);
+    return { ...item, nom: normalizeSchoolClassLevel(item.nom || level), niveau: level };
+  });
+  const order = new Map(SCHOOL_CLASS_LEVELS.map((level, index) => [level, index]));
+  return normalized.sort((a, b) =>
+    (order.get(a.niveau) ?? SCHOOL_CLASS_LEVELS.length) - (order.get(b.niveau) ?? SCHOOL_CLASS_LEVELS.length) ||
+    String(a.nom).localeCompare(String(b.nom), 'fr')
+  );
+}
+let DB = createEmptyDB();
+let publicDataError = '';
+let currentStudentAuth = null;
+
+function requireSupabase(){
+  if (!window.supabaseClient) {
+    throw new Error('Connexion Supabase indisponible. Vérifiez la configuration et le chargement du client.');
+  }
+  return window.supabaseClient;
+}
+
+async function supabaseData(query){
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+function mapStudentRow(row){
+  return {
+    id: Number(row.id),
+    matricule: row.matricule,
+    nom: row.last_name,
+    prenoms: row.first_names,
+    sexe: row.sex,
+    classeId: row.class_id === null ? null : Number(row.class_id),
+    dateNaissance: row.birth_date,
+    parent: row.guardian_name,
+    tel: row.guardian_phone
+  };
+}
+
+function mapGradeRow(row){
+  return {
+    id: Number(row.id),
+    eleveId: Number(row.student_id),
+    matiereId: Number(row.subject_id),
+    periode: `T${row.term}`,
+    type: row.evaluation_type,
+    valeur: Number(row.score),
+    saisiPar: '',
+    saisiLe: row.created_at
+  };
+}
+
+function applySupabaseSettings(row){
+  DB.config = {
+    ...DB.config,
+    ecole: row.school_name,
+    ville: row.city,
+    devise: row.currency,
+    trimestres: row.term_count,
+    baremeMentions: Array.isArray(row.grade_scales) ? row.grade_scales : DB.config.baremeMentions
+  };
+  DB.publications = row.published_terms || DB.publications;
+}
+
+async function initializePublicSite(){
+  try {
+    const client = requireSupabase();
+    const [settings, news] = await Promise.all([
+      supabaseData(client.from('school_settings')
+        .select('school_name,city,currency,term_count,published_terms,grade_scales')
+        .eq('id', true)
+        .maybeSingle()),
+      supabaseData(client.from('school_news')
+        .select('id,title,summary,content,published_at')
+        .order('published_at', { ascending: false }))
+    ]);
+    if (!settings) throw new Error('Les paramètres de l’établissement sont absents. Exécutez supabase.sql dans Supabase.');
+    applySupabaseSettings(settings);
+    DB.actualites = news.map(row => ({
+      id: Number(row.id),
+      date: row.published_at.slice(0, 10),
+      titre: row.title,
+      resume: row.summary,
+      contenu: row.content
+    }));
+    publicDataError = '';
+  } catch (error) {
+    publicDataError = error instanceof Error ? error.message : 'Les données Supabase n’ont pas pu être chargées.';
+    console.error('Échec du chargement des données publiques depuis Supabase', error);
+  }
+  renderNews();
+}
+
+async function loadStudentRecord(userId){
+  const client = requireSupabase();
+  const row = await supabaseData(client.from('students')
+    .select('id,matricule,last_name,first_names,sex,class_id,birth_date,guardian_name,guardian_phone')
+    .eq('auth_user_id', userId)
+    .eq('is_active', true)
+    .maybeSingle());
+  if (!row) throw new Error('Aucun dossier élève actif n’est lié à ce compte.');
+
+  const student = mapStudentRow(row);
+  const [classRow, subjects, grades, absences, settings] = await Promise.all([
+    row.class_id === null
+      ? Promise.resolve(null)
+      : supabaseData(client.from('school_classes').select('id,class_name,level').eq('id', row.class_id).maybeSingle()),
+    supabaseData(client.from('subjects').select('id,subject_name,coefficient').order('subject_name')),
+    supabaseData(client.from('grades').select('id,student_id,subject_id,term,evaluation_type,score,created_at').eq('student_id', row.id)),
+    supabaseData(client.from('attendance_records').select('id,student_id,absence_date,reason,is_justified').eq('student_id', row.id).order('absence_date', { ascending: false })),
+    supabaseData(client.from('school_settings').select('school_name,city,currency,term_count,published_terms,grade_scales').eq('id', true).maybeSingle())
+  ]);
+  if (!settings) throw new Error('Les paramètres de l’établissement sont absents dans Supabase.');
+  DB = createEmptyDB();
+  applySupabaseSettings(settings);
+  DB.eleves = [student];
+  DB.classes = classRow ? [{ id: Number(classRow.id), nom: classRow.class_name, niveau: classRow.level, prof: '' }] : [];
+  DB.matieres = subjects.map(item => ({ id: Number(item.id), nom: item.subject_name, coef: Number(item.coefficient) }));
+  DB.notes = grades.map(mapGradeRow);
+  DB.absences = absences.map(item => ({
+    id: Number(item.id),
+    eleveId: Number(item.student_id),
+    date: item.absence_date,
+    motif: item.reason || '',
+    justifiee: item.is_justified
+  }));
+  return student;
+}
+
+async function studentAuthEmail(matricule){
+  const bytes = new TextEncoder().encode(String(matricule).trim().toLowerCase());
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  const suffix = [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return `student-${suffix}@students.lesetoiles.invalid`;
+}
 
 /* =========================================================
    CALCULS PÉDAGOGIQUES
@@ -856,6 +916,10 @@ const fmt = (n, d=2) => n === null || n === undefined ? '—' : n.toFixed(d).rep
    ========================================================= */
 function renderNews(){
   const grid = document.getElementById('news-grid');
+  if (publicDataError) {
+    grid.innerHTML = `<p class="msg err">${escapeHtml(publicDataError)}</p>`;
+    return;
+  }
   grid.innerHTML = DB.actualites.map(a => `
     <article class="card">
       <div class="date">${new Date(a.date).toLocaleDateString('fr-FR', {day:'numeric',month:'long',year:'numeric'})}</div>
@@ -863,7 +927,7 @@ function renderNews(){
       <p>${escapeHtml(a.resume)}</p>
       <button type="button" class="more" onclick="openNews(${a.id})">Lire la suite →</button>
     </article>
-  `).join('');
+  `).join('') || '<p class="mini">Aucune actualité publiée pour le moment.</p>';
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -896,12 +960,15 @@ let currentStudent = null;
 let currentPeriode = 'T1';
 let currentStudentView = 'grades';
 let currentTeacher = null;
+let currentTeacherAuth = null;
 let teacherNotice = null;
 
 function openStudent(){
   const body = document.getElementById('student-body');
   if (!currentStudent){
-    body.innerHTML = loginFormHtml('élève');
+    body.innerHTML = new URLSearchParams(location.search).has('enroll')
+      ? studentEnrollmentFormHtml()
+      : loginFormHtml();
     openModal('student-overlay');
     return;
   }
@@ -911,8 +978,10 @@ function openStudent(){
 
 function closeStudent(){
   currentStudent = null;
+  currentStudentAuth = null;
   currentStudentView = 'grades';
   currentPeriode = 'T1';
+  if (window.supabaseClient) void window.supabaseClient.auth.signOut();
   closeModal('student-overlay');
 }
 
@@ -932,12 +1001,16 @@ function loginFormHtml(){
             <span><i>✓</i> Accès simple, depuis tout appareil</span>
           </div>
         </div>
-        <p class="login-note">Mode démonstration : les comptes et données sont enregistrés dans ce navigateur. Cette page ne remplace pas un service d'authentification sécurisé.</p>
+        <p class="login-note">Vos informations scolaires sont chargées depuis l’espace sécurisé de l’établissement.</p>
       </aside>
       <div class="login-main">
         <h3>Connexion élève</h3>
         <p class="login-subtitle">Accédez à votre espace et consultez votre parcours.</p>
         <form class="form" id="login-form" data-role="student">
+          <div class="field">
+            <label for="login-name-student">Nom complet</label>
+            <input required id="login-name-student" name="student-name" autocomplete="name" placeholder="Ex. Awa Koné" />
+          </div>
           <div class="field">
             <label for="login-id-student">Matricule</label>
             <input required id="login-id-student" name="login-id" autocomplete="username" autocapitalize="off" placeholder="2025-0001" />
@@ -952,22 +1025,109 @@ function loginFormHtml(){
           <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
           <button class="btn btn-primary" type="submit">Se connecter <span aria-hidden="true">→</span></button>
         </form>
-        <div class="demo-access">Accès de démonstration : matricule <b>2025-0001</b>, mot de passe <b>eleve123</b>.</div>
+        <div class="demo-access">Première connexion ? Demandez à l’établissement votre lien d’activation personnel.</div>
       </div>
     </div>
   `;
 }
 
-document.getElementById('student-overlay').addEventListener('submit', e => {
+function studentEnrollmentFormHtml(){
+  return `
+    <div class="login-layout">
+      <button class="login-close" type="button" aria-label="Fermer la fenêtre d’activation" onclick="closeStudent()">×</button>
+      <aside class="login-aside">
+        <div class="login-brand"><span class="mark">★</span><span>Les Étoiles<small>Activation de l’espace élève</small></span></div>
+        <div class="login-welcome"><span class="eyebrow">Accès personnel</span><h2>Créez votre mot de passe.</h2><p>Utilisez le lien d’activation remis par l’établissement.</p></div>
+        <p class="login-note">Le mot de passe sera géré par l’authentification Supabase.</p>
+      </aside>
+      <div class="login-main">
+        <h3>Activer mon espace</h3>
+        <p class="login-subtitle">Saisissez les informations de votre dossier scolaire.</p>
+        <div class="notice">Les comptes élèves utilisent une adresse technique qui ne reçoit pas de courriel. Dans Supabase, la confirmation d’adresse e-mail doit être désactivée pour permettre leur activation.</div>
+        <form class="form" id="student-enrollment-form">
+          <div class="field"><label for="enroll-name">Nom complet</label><input required id="enroll-name" name="name" autocomplete="name" maxlength="250" placeholder="Ex. Awa Koné" /></div>
+          <div class="field"><label for="enroll-matricule">Matricule</label><input required id="enroll-matricule" name="matricule" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Votre matricule" /></div>
+          <div class="field"><label for="enroll-password">Créer un mot de passe (8 caractères minimum)</label><input required id="enroll-password" name="password" type="password" autocomplete="new-password" minlength="8" /></div>
+          <div class="field"><label for="enroll-confirm">Confirmer le mot de passe</label><input required id="enroll-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" /></div>
+          <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary" type="submit">Activer mon compte <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function normalizeStudentName(value){
+  return String(value).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').toLocaleLowerCase('fr');
+}
+
+async function completeStudentSignIn(user, fullName, matricule, message){
+  const student = await loadStudentRecord(user.id);
+  if (
+    student.matricule !== matricule ||
+    normalizeStudentName(`${student.prenoms} ${student.nom}`) !== normalizeStudentName(fullName)
+  ) {
+    await requireSupabase().auth.signOut();
+    throw new Error('Nom complet ou matricule incorrect.');
+  }
+  currentStudent = student;
+  currentStudentAuth = user.id;
+  currentStudentView = 'grades';
+  currentPeriode = 'T1';
+  renderStudentDashboard();
+  const status = document.getElementById('student-action-status');
+  if (status) status.textContent = message || '';
+}
+
+document.getElementById('student-overlay').addEventListener('submit', async e => {
   if (e.target.id !== 'login-form') return;
   e.preventDefault();
+  const nom = e.target.elements.namedItem('student-name').value.trim();
   const id = e.target.elements.namedItem('login-id').value.trim();
   const pwd = e.target.elements.namedItem('login-pwd').value;
   const msg = e.target.querySelector('#login-msg');
-  const eleve = DB.eleves.find(el => el.matricule === id && el.motDePasse === pwd);
-  if (!eleve){ msg.className='msg err'; msg.textContent='Matricule ou mot de passe incorrect.'; return; }
-  currentStudent = eleve;
-  renderStudentDashboard();
+  try {
+    const client = requireSupabase();
+    const email = await studentAuthEmail(id);
+    const { data, error } = await client.auth.signInWithPassword({ email, password: pwd });
+    if (error) throw new Error('Nom complet, matricule ou mot de passe incorrect.');
+    await completeStudentSignIn(data.user, nom, id);
+  } catch (error) {
+    msg.className = 'msg err';
+    msg.textContent = error instanceof Error ? error.message : 'Impossible de se connecter à Supabase.';
+    console.error('Échec de connexion élève', error);
+  }
+});
+
+document.getElementById('student-overlay').addEventListener('submit', async e => {
+  if (e.target.id !== 'student-enrollment-form') return;
+  e.preventDefault();
+  const form = e.target;
+  const name = form.elements.namedItem('name').value.trim();
+  const matricule = form.elements.namedItem('matricule').value.trim();
+  const password = form.elements.namedItem('password').value;
+  const message = form.querySelector('#login-msg');
+  try {
+    const token = new URLSearchParams(location.search).get('enroll');
+    if (!token) throw new Error('Le lien d’activation est incomplet. Demandez-en un nouveau à l’établissement.');
+    if (password !== form.elements.namedItem('confirm').value) throw new Error('Les deux mots de passe ne correspondent pas.');
+    const email = await studentAuthEmail(matricule);
+    const { data, error } = await requireSupabase().auth.signUp({
+      email,
+      password,
+      options: { data: { account_type: 'student', invite_token: token, full_name: name } }
+    });
+    if (error) throw error;
+    if (!data.session || !data.user) {
+      throw new Error('La confirmation par e-mail est active. Le lien a peut-être été consommé : demandez à la direction de vérifier le compte dans Supabase, de désactiver cette confirmation et de créer un nouveau lien d’activation.');
+    }
+    await completeStudentSignIn(data.user, name, matricule);
+    history.replaceState({}, document.title, location.pathname);
+  } catch (error) {
+    message.className = 'msg err';
+    message.textContent = error instanceof Error ? error.message : 'L’activation a échoué.';
+    console.error('Échec de création du compte élève Supabase', error);
+  }
 });
 
 function togglePassword(button){
@@ -1192,9 +1352,13 @@ function printBulletin(){
 
 function logoutStudent(){
   currentStudent = null;
+  currentStudentAuth = null;
   currentStudentView = 'grades';
   currentPeriode = 'T1';
-  openStudent();
+  void requireSupabase().auth.signOut().then(() => openStudent()).catch(error => {
+    console.error('Échec de déconnexion élève', error);
+    openStudent();
+  });
 }
 
 /* =========================================================
@@ -1225,7 +1389,7 @@ function teacherLoginFormHtml(){
             <span><i>✓</i> Notes visibles dans l’espace élève</span>
           </div>
         </div>
-        <p class="login-note">Espace de démonstration : les données sont enregistrées dans ce navigateur. Un service serveur est nécessaire pour une utilisation sécurisée en production.</p>
+        <p class="login-note">Les classes et les notes accessibles dépendent des droits enregistrés dans Supabase.</p>
       </aside>
       <div class="login-main">
         <h3>Connexion professeur</h3>
@@ -1251,15 +1415,58 @@ function teacherLoginFormHtml(){
   `;
 }
 
-async function teacherPasswordMatches(password, account){
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error('La vérification du compte nécessite un navigateur compatible et une page servie en HTTPS ou sur localhost.');
+async function loadTeacherWorkspace(authUser, profile){
+  const client = requireSupabase();
+  const { data: canAccessNotes, error: permissionError } = await client.rpc('can_access_module', { target_module_key: 'notes' });
+  if (permissionError) throw permissionError;
+  if (!canAccessNotes) throw new Error('La direction ne vous a pas accordé l’accès au module Notes.');
+
+  let classRows;
+  let subjectRows;
+  if (profile.role === 'enseignant') {
+    const assignments = await supabaseData(client.from('teacher_assignments')
+      .select('class_id,subject_id')
+      .eq('teacher_id', authUser.id));
+    const classIds = [...new Set(assignments.map(item => Number(item.class_id)))];
+    const subjectIds = [...new Set(assignments.map(item => Number(item.subject_id)))];
+    if (!classIds.length || !subjectIds.length) throw new Error('Aucune classe ou matière ne vous est affectée dans Supabase.');
+    [classRows, subjectRows] = await Promise.all([
+      supabaseData(client.from('school_classes').select('id,class_name,level').in('id', classIds)),
+      supabaseData(client.from('subjects').select('id,subject_name,coefficient').in('id', subjectIds))
+    ]);
+  } else {
+    [classRows, subjectRows] = await Promise.all([
+      supabaseData(client.from('school_classes').select('id,class_name,level').order('level')),
+      supabaseData(client.from('subjects').select('id,subject_name,coefficient').order('subject_name'))
+    ]);
   }
-  if (!account.passwordHash || !account.passwordSalt) return false;
-  const salt = Uint8Array.from(atob(account.passwordSalt), char => char.charCodeAt(0));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
-  return btoa(String.fromCharCode(...new Uint8Array(bits))) === account.passwordHash;
+
+  const classIds = classRows.map(item => Number(item.id));
+  const students = classIds.length
+    ? await supabaseData(client.from('students')
+      .select('id,matricule,last_name,first_names,sex,class_id,birth_date,guardian_name,guardian_phone')
+      .in('class_id', classIds)
+      .eq('is_active', true))
+    : [];
+  const studentIds = students.map(item => Number(item.id));
+  const grades = studentIds.length
+    ? await supabaseData(client.from('grades')
+      .select('id,student_id,subject_id,term,evaluation_type,score,created_at')
+      .in('student_id', studentIds))
+    : [];
+
+  DB = createEmptyDB();
+  DB.classes = normalizeSchoolClasses(classRows.map(item => ({
+    id: Number(item.id), nom: item.class_name, niveau: item.level, prof: ''
+  })));
+  DB.matieres = subjectRows.map(item => ({
+    id: Number(item.id), nom: item.subject_name, coef: Number(item.coefficient)
+  }));
+  DB.eleves = students.map(mapStudentRow);
+  DB.notes = grades.map(mapGradeRow);
+  currentTeacher = { id: authUser.id, nom: profile.full_name, email: authUser.email, role: profile.role };
+  currentTeacherAuth = authUser;
+  teacherNotice = null;
 }
 
 document.getElementById('teacher-overlay').addEventListener('submit', async e => {
@@ -1269,23 +1476,24 @@ document.getElementById('teacher-overlay').addEventListener('submit', async e =>
   const email = form.elements.namedItem('email').value.trim().toLowerCase();
   const password = form.elements.namedItem('password').value;
   const msg = form.querySelector('#teacher-login-msg');
-  const account = DB.gestionComptes.find(item =>
-    String(item.email || '').toLowerCase() === email &&
-    item.actif !== false &&
-    TEACHER_ROLES.includes(item.role)
-  );
   try {
-    if (!account || !(await teacherPasswordMatches(password, account))) {
-      msg.className = 'msg err';
-      msg.textContent = 'Adresse e-mail ou mot de passe incorrect, ou compte professeur inactif.';
-      return;
+    const client = requireSupabase();
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw new Error('Adresse e-mail ou mot de passe incorrect.');
+    const profile = await supabaseData(client.from('profiles')
+      .select('id,full_name,role,is_active')
+      .eq('id', data.user.id)
+      .maybeSingle());
+    if (!profile || profile.is_active === false || !TEACHER_ROLES.includes(profile.role)) {
+      await client.auth.signOut();
+      throw new Error('Ce compte n’est pas actif ou ne possède pas un rôle pédagogique.');
     }
-    currentTeacher = account;
-    teacherNotice = null;
+    await loadTeacherWorkspace(data.user, profile);
     renderTeacherDashboard();
   } catch (error) {
     msg.className = 'msg err';
-    msg.textContent = error instanceof Error ? error.message : 'Impossible de vérifier ce compte.';
+    msg.textContent = error instanceof Error ? error.message : 'Impossible de se connecter à Supabase.';
+    console.error('Échec de connexion professeur', error);
   }
 });
 
@@ -1345,7 +1553,7 @@ function renderTeacherDashboard(){
   `;
 }
 
-document.getElementById('teacher-overlay').addEventListener('submit', e => {
+document.getElementById('teacher-overlay').addEventListener('submit', async e => {
   if (!e.target.matches('.teacher-grade-form')) return;
   e.preventDefault();
   if (!currentTeacher || !TEACHER_ROLES.includes(currentTeacher.role)) {
@@ -1370,79 +1578,91 @@ document.getElementById('teacher-overlay').addEventListener('submit', e => {
     teacherNotice = { type: 'err', text: 'Saisissez une note comprise entre 0 et 20, par quart de point.' };
     return renderTeacherDashboard();
   }
-  const nextId = DB.notes.reduce((max, note) => Math.max(max, Number(note.id) || 0), 0) + 1;
-  const note = {
-    id: nextId,
-    eleveId: student.id,
-    matiereId: subject.id,
-    periode: period,
-    type: type,
-    valeur: value,
-    saisiPar: currentTeacher.nom,
-    saisiLe: new Date().toISOString()
-  };
-  DB.notes.push(note);
   try {
-    saveDB(DB);
+    const row = await supabaseData(requireSupabase().from('grades')
+      .insert({
+        student_id: student.id,
+        subject_id: subject.id,
+        term: Number(period.slice(1)),
+        evaluation_type: type,
+        score: value,
+        created_by: currentTeacher.id
+      })
+      .select('id,student_id,subject_id,term,evaluation_type,score,created_at')
+      .single());
+    DB.notes.push(mapGradeRow(row));
+    teacherNotice = { type: 'ok', text: `Note de ${student.prenoms} ${student.nom} enregistrée dans Supabase.` };
   } catch (error) {
-    DB.notes.pop();
-    teacherNotice = { type: 'err', text: error instanceof Error ? `La note n’a pas été enregistrée : ${error.message}` : 'La note n’a pas pu être enregistrée.' };
-    return renderTeacherDashboard();
+    teacherNotice = { type: 'err', text: error instanceof Error ? `La note n’a pas été enregistrée : ${error.message}` : 'La note n’a pas pu être enregistrée dans Supabase.' };
+    console.error('Échec d’enregistrement de note dans Supabase', error);
   }
-  teacherNotice = { type: 'ok', text: `Note de ${student.prenoms} ${student.nom} enregistrée.` };
   renderTeacherDashboard();
 });
 
 function logoutTeacher(){
   currentTeacher = null;
+  currentTeacherAuth = null;
   teacherNotice = null;
-  document.getElementById('teacher-body').innerHTML = teacherLoginFormHtml();
+  DB = createEmptyDB();
+  void requireSupabase().auth.signOut().then(() => {
+    document.getElementById('teacher-body').innerHTML = teacherLoginFormHtml();
+  }).catch(error => {
+    console.error('Échec de déconnexion professeur', error);
+    document.getElementById('teacher-body').innerHTML = teacherLoginFormHtml();
+  });
 }
 
 /* =========================================================
    FORMULAIRES PUBLICS
    ========================================================= */
-document.getElementById('preinscription-form').addEventListener('submit', e => {
+document.getElementById('preinscription-form').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = document.getElementById('preinsc-msg');
   const form = e.target;
   const data = new FormData(form);
-  DB.preinscriptions = Array.isArray(DB.preinscriptions) ? DB.preinscriptions : [];
-  DB.preinscriptions.push({
-    id: Date.now(),
-    nom: data.get('nom'),
-    prenoms: data.get('prenoms'),
-    dateNaissance: data.get('naissance'),
-    sexe: data.get('sexe'),
-    niveau: data.get('niveau'),
-    etab: data.get('etab'),
-    parent: data.get('parent'),
-    tel: data.get('tel'),
-    email: data.get('email'),
-    message: data.get('message'),
-    dateCreation: new Date().toISOString().slice(0,10),
-    statut: 'À étudier'
-  });
   try {
-    saveDB(DB);
+    await supabaseData(requireSupabase().from('admissions').insert({
+      student_last_name: String(data.get('nom')).trim(),
+      student_first_names: String(data.get('prenoms')).trim(),
+      birth_date: data.get('naissance') || null,
+      requested_level: data.get('niveau'),
+      previous_school: data.get('etab') || null,
+      guardian_name: String(data.get('parent')).trim(),
+      guardian_phone: String(data.get('tel')).trim(),
+      guardian_email: data.get('email') || null,
+      message: data.get('message') || null
+    }));
     msg.className = 'msg ok';
-    msg.textContent = 'Demande enregistrée dans ce navigateur. Elle sera visible dans Gestion si les deux pages sont ouvertes sur la même origine. Aucun envoi au secrétariat.';
+    msg.textContent = 'Votre demande a été transmise à l’établissement et enregistrée en toute sécurité.';
     form.reset();
   } catch (error) {
-    DB.preinscriptions.pop();
     msg.className = 'msg err';
-    msg.textContent = 'La demande n’a pas pu être enregistrée localement. Vérifiez l’espace disponible du navigateur.';
-    console.error('Échec de sauvegarde de la préinscription locale', error);
+    msg.textContent = error instanceof Error ? `La demande n’a pas pu être envoyée : ${error.message}` : 'La demande n’a pas pu être enregistrée dans Supabase.';
+    console.error('Échec d’enregistrement de la préinscription dans Supabase', error);
   }
   setTimeout(() => { msg.className = 'msg'; msg.textContent = ''; }, 9000);
 });
 
-document.getElementById('contact-form').addEventListener('submit', e => {
+document.getElementById('contact-form').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = document.getElementById('contact-msg');
-  msg.className = 'msg err';
-  msg.textContent = 'Mode démonstration : votre message n’a pas été transmis. Un service serveur doit être connecté pour recevoir les messages.';
-  e.target.reset();
+  const form = e.target;
+  const data = new FormData(form);
+  try {
+    await supabaseData(requireSupabase().from('contact_messages').insert({
+      full_name: String(data.get('nom')).trim(),
+      email: String(data.get('email')).trim(),
+      subject: data.get('sujet') || null,
+      message: String(data.get('message')).trim()
+    }));
+    msg.className = 'msg ok';
+    msg.textContent = 'Votre message a bien été transmis à l’établissement.';
+    form.reset();
+  } catch (error) {
+    msg.className = 'msg err';
+    msg.textContent = error instanceof Error ? `Le message n’a pas pu être envoyé : ${error.message}` : 'Le message n’a pas pu être enregistré dans Supabase.';
+    console.error('Échec d’enregistrement du message de contact dans Supabase', error);
+  }
   setTimeout(() => { msg.className = 'msg'; msg.textContent = ''; }, 9000);
 });
 
@@ -1450,7 +1670,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
    INITIALISATION
    ========================================================= */
 document.getElementById('year').textContent = new Date().getFullYear();
-renderNews();
+void initializePublicSite();
 
 function toggleMenu(){
   const menu = document.getElementById('menu');
