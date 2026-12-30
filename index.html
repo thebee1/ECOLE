@@ -311,6 +311,66 @@ footer a:hover{color:#ffc174}
   .login-main h3{font-size:1.4rem}
   .modal:has(.login-layout){max-height:94vh}
 }
+#student-overlay .modal:has(.student-grid){width:min(1080px,100%);max-height:94vh}
+#student-overlay .modal:has(.student-grid) .modal-body{padding:clamp(1rem,2.4vw,1.7rem)}
+.student-grid{grid-template-columns:230px minmax(0,1fr);gap:1.25rem}
+.student-grid .side{align-self:start;padding:1rem;background:#f1f7f2;border:1px solid #e4eee5}
+.student-profile{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+.student-profile .avatar{flex:none;background:linear-gradient(135deg,#126b45,#198754);color:#fff}
+.student-nav{display:grid;gap:.35rem}
+.student-nav button{width:100%;padding:.66rem .75rem;border-radius:9px;color:#52665a;text-align:left;font-size:.88rem;font-weight:650;transition:background .16s,color .16s}
+.student-nav button:hover,.student-nav button.active{background:#fff;color:#126b45;box-shadow:0 3px 12px rgba(18,60,35,.07)}
+.student-nav button:focus-visible,.student-page-head select:focus-visible,.student-grade-details summary:focus-visible{outline:3px solid rgba(25,135,84,.28);outline-offset:2px}
+.student-main{min-width:0}
+.student-page-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.student-page-head h3{color:#126b45;font-size:1.22rem}
+.student-page-head p{margin-top:.12rem;color:var(--texte-2);font-size:.82rem}
+.student-page-head select{min-height:40px;padding:.5rem .75rem;border:1px solid #dce9df;border-radius:10px;background:#fff;color:var(--texte);font:inherit;font-size:.86rem}
+.student-release{margin-bottom:1rem;padding:.85rem 1rem;border:1px solid #f2dba8;border-radius:12px;background:#fff9e9;color:#795b1c;font-size:.88rem}
+.student-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-bottom:1rem}
+.student-stat{min-width:0;padding:.9rem .65rem;border:1px solid #edf1ee;border-radius:13px;background:#f5f8f5;text-align:center}
+.student-stat strong{display:block;color:#126b45;font-size:1.45rem;line-height:1.3}
+.student-stat span{display:block;margin-top:.18rem;color:#6c7e72;font-size:.78rem}
+.student-stat .mention{display:inline-block;margin-top:.2rem}
+.student-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e5ece6;border-radius:12px}
+.student-table{min-width:690px;font-size:.86rem}
+.student-table th,.student-table td{padding:.68rem .6rem}
+.student-table th{background:#f8faf8}
+.student-subject{min-width:190px}
+.student-subject b{display:block;color:#126b45}
+.student-meter{height:5px;margin-top:.45rem;overflow:hidden;border-radius:999px;background:#e7eee8}
+.student-meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#198754,#70bd8c)}
+.student-grade-details{margin-top:.42rem;color:#607267;font-size:.75rem}
+.student-grade-details summary{width:fit-content;cursor:pointer;color:#198754;font-weight:700}
+.student-eval-list{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+.student-eval{padding:.25rem .45rem;border:1px solid #e6eee7;border-radius:7px;background:#fff;color:#405247;font-size:.72rem}
+.student-eval b{color:#126b45}
+.student-empty{text-align:center;color:#708077;padding:1.4rem!important}
+.student-footnote{margin-top:.7rem;color:#718078;font-size:.76rem}
+.student-absence-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.student-absence-stat{padding:.8rem;border-radius:11px;background:#f4f8f4;text-align:center}
+.student-absence-stat strong{display:block;color:#126b45;font-size:1.25rem}
+.student-absence-stat span{color:#718078;font-size:.76rem}
+.student-action-status{min-height:1.4em;margin-top:.65rem;color:#9a5a0b}
+@media(max-width:760px){
+  .student-grid{grid-template-columns:minmax(0,1fr)}
+  .student-grid .side{position:static}
+  .student-profile{margin-bottom:.7rem}
+  .student-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .student-nav button{min-height:42px}
+}
+@media(max-width:480px){
+  #student-overlay .modal:has(.student-grid){max-height:96vh;border-radius:14px}
+  #student-overlay .modal:has(.student-grid) .modal-body{padding:.85rem}
+  .student-page-head{align-items:flex-start;flex-direction:column}
+  .student-page-head select{width:100%}
+  .student-stat-grid{gap:.4rem}
+  .student-stat{padding:.72rem .35rem}
+  .student-stat strong{font-size:1.15rem}
+  .student-stat span{font-size:.7rem}
+  .student-absence-stats{gap:.4rem}
+  .student-absence-stat{padding:.65rem .3rem}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 </style>
@@ -583,7 +643,7 @@ footer a:hover{color:#ffc174}
   <div class="modal" style="max-width:1000px">
     <div class="modal-head">
       <h3>🎓 Espace élève</h3>
-      <button class="close" onclick="closeModal('student-overlay')">×</button>
+      <button class="close" aria-label="Fermer l’espace élève" onclick="closeStudent()">×</button>
     </div>
     <div class="modal-body" id="student-body">
       <!-- contenu injecté par JS -->
@@ -613,6 +673,8 @@ footer a:hover{color:#ffc174}
   </article>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 /* =========================================================
    DONNÉES DE DÉMONSTRATION (persistées en localStorage)
@@ -821,13 +883,18 @@ function openNews(id){
    ========================================================= */
 function openModal(id){ document.getElementById(id).classList.add('show'); document.body.style.overflow='hidden'; }
 function closeModal(id){ document.getElementById(id).classList.remove('show'); document.body.style.overflow=''; }
-document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }));
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => {
+  if (e.target !== o) return;
+  if (o.id === 'student-overlay') closeStudent();
+  else closeModal(o.id);
+}));
 
 /* =========================================================
    ESPACE ÉLÈVE
    ========================================================= */
 let currentStudent = null;
 let currentPeriode = 'T1';
+let currentStudentView = 'grades';
 let currentTeacher = null;
 let teacherNotice = null;
 
@@ -842,10 +909,17 @@ function openStudent(){
   openModal('student-overlay');
 }
 
+function closeStudent(){
+  currentStudent = null;
+  currentStudentView = 'grades';
+  currentPeriode = 'T1';
+  closeModal('student-overlay');
+}
+
 function loginFormHtml(){
   return `
     <div class="login-layout">
-      <button class="login-close" type="button" aria-label="Fermer la fenêtre de connexion" onclick="closeModal('student-overlay')">×</button>
+      <button class="login-close" type="button" aria-label="Fermer la fenêtre de connexion" onclick="closeStudent()">×</button>
       <aside class="login-aside">
         <div class="login-brand"><span class="mark">★</span><span>Les Étoiles<small>Groupe scolaire · Abidjan</small></span></div>
         <div class="login-welcome">
@@ -907,90 +981,154 @@ function togglePassword(button){
 
 function renderStudentDashboard(){
   const el = currentStudent;
+  if (!el) return;
   const body = document.getElementById('student-body');
   const classe = DB.classes.find(c => c.id === el.classeId);
-  const moy = moyenneGenerale(el.id, currentPeriode);
-  const rg = rangEleve(el.id, currentPeriode);
+  const publie = Boolean(DB.publications && DB.publications[currentPeriode]);
+  const moy = publie ? moyenneGenerale(el.id, currentPeriode) : null;
+  const rg = publie ? rangEleve(el.id, currentPeriode) : null;
   const mt = mention(moy);
   const abs = DB.absences.filter(a => a.eleveId === el.id);
-  const publie = DB.publications[currentPeriode];
-
-  // Matières
-  const lignesMatieres = DB.matieres.map(m => {
-    const mm = moyenneMatiere(el.id, m.id, currentPeriode);
-    if (mm === null) return '';
-    const mmM = mention(mm);
-    return `<tr>
-      <td><b>${m.nom}</b></td>
-      <td>${m.coef}</td>
-      <td>${fmt(mm)}</td>
-      <td>${mm* m.coef ? fmt(mm*m.coef) : '—'}</td>
-      <td><span class="mention ${mmM.cls}">${mmM.label}</span></td>
-    </tr>`;
-  }).join('');
+  const contenu = currentStudentView === 'absences'
+    ? renderStudentAbsences(el, abs)
+    : renderStudentGrades(el, publie, moy, rg, mt);
 
   body.innerHTML = `
     <div class="student-grid">
       <aside class="side">
-        <div class="who">
-          <div class="avatar">${el.prenoms[0]}${el.nom[0]}</div>
+        <div class="student-profile">
+          <div class="avatar">${escapeHtml((el.prenoms[0] || '') + (el.nom[0] || ''))}</div>
           <div>
-            <b>${escapeHtml(el.prenoms)} ${escapeHtml(el.nom)}</b><br/>
-            <small class="mini">${el.matricule}</small>
+            <b>${escapeHtml(el.prenoms)} ${escapeHtml(el.nom)}</b>
+            <small class="mini">${escapeHtml(el.matricule)}</small>
           </div>
         </div>
-        <p class="mini" style="margin-bottom:.6rem">Classe : <b>${classe ? classe.nom : '—'}</b></p>
-        <nav>
-          <a class="active" href="#" onclick="return false">📊 Mes notes</a>
-          <a href="#" onclick="showAbsences();return false">🗓️ Absences</a>
-          <a href="#" onclick="printBulletin();return false">📄 Bulletin PDF</a>
-          <a href="#" onclick="logoutStudent();return false">🚪 Déconnexion</a>
+        <p class="mini" style="margin-bottom:.8rem">Classe : <b>${escapeHtml(classe ? classe.nom : '—')}</b></p>
+        <nav class="student-nav" aria-label="Espace élève">
+          <button type="button" class="${currentStudentView === 'grades' ? 'active' : ''}" ${currentStudentView === 'grades' ? 'aria-current="page"' : ''} onclick="changeStudentView('grades')">📊 Mes notes</button>
+          <button type="button" class="${currentStudentView === 'absences' ? 'active' : ''}" ${currentStudentView === 'absences' ? 'aria-current="page"' : ''} onclick="changeStudentView('absences')">🗓️ Absences (${abs.length})</button>
+          <button type="button" onclick="printBulletin()">📄 Imprimer / PDF</button>
+          <button type="button" onclick="logoutStudent()">🚪 Déconnexion</button>
         </nav>
       </aside>
-      <main>
-        <div class="inline" style="justify-content:space-between;margin-bottom:1rem">
-          <h3 style="color:var(--bleu)">Relevé de notes</h3>
-          <select id="periode-select" onchange="changePeriode(this.value)">
-            <option value="T1" ${currentPeriode==='T1'?'selected':''}>Trimestre 1</option>
-            <option value="T2" ${currentPeriode==='T2'?'selected':''}>Trimestre 2</option>
-            <option value="T3" ${currentPeriode==='T3'?'selected':''}>Trimestre 3</option>
-          </select>
-        </div>
-        ${publie ? '' : '<div class="msg err" style="display:block">Résultats non encore publiés pour cette période.</div>'}
-        <div class="kpi">
-          <div class="box"><b>${fmt(moy)}</b><span>Moyenne / 20</span></div>
-          <div class="box"><b>${rg ? rg.rang + 'ᵉ' : '—'}</b><span>Rang${rg ? ' / ' + rg.total : ''}</span></div>
-          <div class="box"><b><span class="mention ${mt.cls}">${mt.label}</span></b><span>Mention</span></div>
-        </div>
-        <table>
-          <thead><tr><th>Matière</th><th>Coef</th><th>Moyenne</th><th>Total</th><th>Appréciation</th></tr></thead>
-          <tbody>${lignesMatieres || '<tr><td colspan="5">Aucune note disponible.</td></tr>'}</tbody>
-        </table>
-        <p class="mini" style="margin-top:.8rem">Pondération : interrogations ×1, devoirs ×2, compositions ×3. Moyenne générale pondérée par les coefficients.</p>
-      </main>
+      <div class="student-main">
+        ${contenu}
+        <p id="student-action-status" class="student-action-status" role="status" aria-live="polite"></p>
+      </div>
     </div>
   `;
 }
 
-function changePeriode(p){ currentPeriode = p; renderStudentDashboard(); }
+function renderStudentGrades(el, publie, moy, rg, mt){
+  const periodLabels = { T1: '1er trimestre', T2: '2e trimestre', T3: '3e trimestre' };
+  const lignesMatieres = publie ? DB.matieres.map(m => {
+    const mm = moyenneMatiere(el.id, m.id, currentPeriode);
+    if (mm === null) return '';
+    const notes = DB.notes
+      .filter(n => n.eleveId === el.id && n.matiereId === m.id && n.periode === currentPeriode)
+      .sort((a, b) => {
+        const order = { interro: 1, devoir: 2, compo: 3 };
+        return (order[a.type] || 4) - (order[b.type] || 4);
+      });
+    const evalNames = { interro: 'Interrogation', devoir: 'Devoir', compo: 'Composition' };
+    const progress = Math.max(0, Math.min(100, (mm / 20) * 100));
+    const appreciation = mention(mm);
+    return `<tr>
+      <td class="student-subject">
+        <b>${escapeHtml(m.nom)}</b>
+        <div class="student-meter" role="progressbar" aria-label="Moyenne en ${escapeHtml(m.nom)}" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${Number(mm).toFixed(2)}"><span style="width:${progress}%"></span></div>
+        <details class="student-grade-details">
+          <summary>${notes.length} évaluation${notes.length > 1 ? 's' : ''} · voir le détail</summary>
+          <div class="student-eval-list">${notes.map(note => `<span class="student-eval">${escapeHtml(evalNames[note.type] || 'Évaluation')} : <b>${fmt(Number(note.valeur))}/20</b></span>`).join('')}</div>
+        </details>
+      </td>
+      <td>${escapeHtml(m.coef)}</td>
+      <td><strong>${fmt(mm)}</strong></td>
+      <td>${fmt(mm * m.coef)}</td>
+      <td><span class="mention ${appreciation.cls}">${appreciation.label}</span></td>
+    </tr>`;
+  }).join('') : '';
+
+  return `
+    <div class="student-page-head">
+      <div><h3>Relevé de notes</h3><p>Résultats du ${periodLabels[currentPeriode]}.</p></div>
+      <label class="mini" for="periode-select">Période
+        <select id="periode-select" aria-label="Choisir le trimestre" onchange="changePeriode(this.value)">
+          <option value="T1" ${currentPeriode === 'T1' ? 'selected' : ''}>Trimestre 1</option>
+          <option value="T2" ${currentPeriode === 'T2' ? 'selected' : ''}>Trimestre 2</option>
+          <option value="T3" ${currentPeriode === 'T3' ? 'selected' : ''}>Trimestre 3</option>
+        </select>
+      </label>
+    </div>
+    <div class="student-stat-grid">
+      <div class="student-stat"><strong>${fmt(moy)}</strong><span>Moyenne générale / 20</span></div>
+      <div class="student-stat"><strong>${rg ? `${rg.rang}ᵉ` : '—'}</strong><span>Rang${rg ? ` sur ${rg.total}` : ' dans la classe'}</span></div>
+      <div class="student-stat"><strong><span class="mention ${mt.cls}">${mt.label}</span></strong><span>Mention</span></div>
+    </div>
+    ${publie ? `
+      <div class="student-table-wrap">
+        <table class="student-table">
+          <thead><tr><th>Matière et évaluations</th><th>Coef.</th><th>Moyenne /20</th><th>Total pondéré</th><th>Appréciation</th></tr></thead>
+          <tbody>${lignesMatieres || '<tr><td class="student-empty" colspan="5">Aucune note n’est disponible pour cette période.</td></tr>'}</tbody>
+        </table>
+      </div>
+      <p class="student-footnote">Pondération : interrogations ×1, devoirs ×2, compositions ×3. Le total pondéré correspond à la moyenne multipliée par le coefficient.</p>
+    ` : '<div class="student-release" role="status"><strong>Résultats en préparation.</strong> Les notes et le classement seront disponibles après leur publication par l’établissement.</div>'}
+  `;
+}
+
+function renderStudentAbsences(el, absences){
+  const sortedAbsences = [...absences].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const justifiees = absences.filter(a => a.justifiee).length;
+  const nonJustifiees = absences.length - justifiees;
+  const lignes = sortedAbsences.map(absence => {
+    const date = new Date(`${absence.date}T00:00:00`);
+    const dateLabel = Number.isNaN(date.getTime()) ? 'Date inconnue' : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    return `<tr><td>${dateLabel}</td><td>${escapeHtml(absence.motif || 'Non précisé')}</td><td>${absence.justifiee ? '<span class="badge-ok">Justifiée</span>' : '<span class="badge-warn">À justifier</span>'}</td></tr>`;
+  }).join('');
+  return `
+    <div class="student-page-head">
+      <div><h3>Suivi des absences</h3><p>Consultez les absences enregistrées pour votre dossier.</p></div>
+    </div>
+    <div class="student-absence-stats">
+      <div class="student-absence-stat"><strong>${absences.length}</strong><span>Absence${absences.length > 1 ? 's' : ''} au total</span></div>
+      <div class="student-absence-stat"><strong>${justifiees}</strong><span>Justifiée${justifiees > 1 ? 's' : ''}</span></div>
+      <div class="student-absence-stat"><strong>${nonJustifiees}</strong><span>À justifier</span></div>
+    </div>
+    <div class="student-table-wrap">
+      <table class="student-table">
+        <thead><tr><th>Date</th><th>Motif</th><th>Justification</th></tr></thead>
+        <tbody>${lignes || '<tr><td class="student-empty" colspan="3">Aucune absence enregistrée. Bonne assiduité !</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function changePeriode(p){
+  if (!['T1', 'T2', 'T3'].includes(p)) return;
+  currentPeriode = p;
+  renderStudentDashboard();
+  document.getElementById('periode-select')?.focus();
+}
+
+function changeStudentView(view){
+  if (!['grades', 'absences'].includes(view)) return;
+  currentStudentView = view;
+  renderStudentDashboard();
+}
 
 function showAbsences(){
-  const el = currentStudent;
-  const abs = DB.absences.filter(a => a.eleveId === el.id);
-  const body = document.getElementById('student-body');
-  body.innerHTML = `
-    <div class="inline" style="justify-content:space-between;margin-bottom:1rem">
-      <h3 style="color:var(--bleu)">Absences de ${escapeHtml(el.prenoms)}</h3>
-      <button class="btn btn-ghost" onclick="renderStudentDashboard()">← Retour</button>
-    </div>
-    ${abs.length ? `<table><thead><tr><th>Date</th><th>Motif</th><th>Statut</th></tr></thead><tbody>
-      ${abs.map(a => `<tr><td>${new Date(a.date).toLocaleDateString('fr-FR')}</td><td>${escapeHtml(a.motif)}</td><td>${a.justifiee ? '<span class="badge-ok">Justifiée</span>' : '<span class="badge-warn">Non justifiée</span>'}</td></tr>`).join('')}
-    </tbody></table>` : '<p class="mini">Aucune absence enregistrée. 🎉</p>'}
-  `;
+  changeStudentView('absences');
 }
 
 function printBulletin(){
   const el = currentStudent;
+  if (!el) return;
+  const status = document.getElementById('student-action-status');
+  if (!DB.publications || DB.publications[currentPeriode] !== true){
+    if (status) status.textContent = 'Le bulletin ne peut pas être imprimé avant la publication des résultats.';
+    return;
+  }
   const classe = DB.classes.find(c => c.id === el.classeId);
   const moy = moyenneGenerale(el.id, currentPeriode);
   const rg = rangEleve(el.id, currentPeriode);
@@ -999,39 +1137,47 @@ function printBulletin(){
   DB.matieres.forEach(m => {
     const mm = moyenneMatiere(el.id, m.id, currentPeriode);
     if (mm === null) return;
-    rows += `<tr><td>${m.nom}</td><td>${m.coef}</td><td>${fmt(mm)}</td><td>${fmt(mm*m.coef)}</td></tr>`;
+    rows += `<tr><td>${escapeHtml(m.nom)}</td><td>${escapeHtml(m.coef)}</td><td>${fmt(mm)}</td><td>${fmt(mm*m.coef)}</td></tr>`;
   });
   const w = window.open('', '_blank');
+  if (!w){
+    if (status) status.textContent = 'Autorise les fenêtres pop-up pour ouvrir le bulletin à imprimer.';
+    return;
+  }
+  w.opener = null;
+  if (status) status.textContent = '';
   w.document.write(`
-    <html><head><title>Bulletin ${el.matricule}</title>
+    <html><head><meta charset="utf-8"><title>Bulletin ${escapeHtml(el.matricule)} - ${currentPeriode}</title>
     <style>
-      body{font-family:Arial,sans-serif;padding:30px;color:#0f172a}
-      header{text-align:center;border-bottom:3px double #0b1f4b;padding-bottom:12px;margin-bottom:20px}
-      h1{color:#0b1f4b;margin:0;font-size:20px}
-      h2{color:#d4a017;margin:4px 0 0;font-size:13px;font-weight:600}
+      body{font-family:Arial,sans-serif;max-width:900px;margin:0 auto;padding:30px;color:#183126}
+      header{text-align:center;border-bottom:3px double #126b45;padding-bottom:12px;margin-bottom:20px}
+      h1{color:#126b45;margin:0;font-size:20px}
+      h2{color:#bd6b13;margin:4px 0 0;font-size:13px;font-weight:600}
       table{width:100%;border-collapse:collapse;margin-top:15px}
       th,td{border:1px solid #cbd5e1;padding:7px;text-align:left;font-size:13px}
-      th{background:#0b1f4b;color:#fff}
+      th{background:#126b45;color:#fff}
       .info{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
       .kpi{margin-top:15px;display:flex;gap:12px;font-size:14px}
       .kpi div{border:1px solid #cbd5e1;padding:8px 14px;border-radius:6px}
-      .sign{margin-top:40px;display:flex;justify-content:space-between;font-size:12px}
-      .sign div{width:30%;text-align:center;border-top:1px solid #0b1f4b;padding-top:6px}
+      .sign{margin-top:40px;display:flex;justify-content:space-between;gap:1rem;font-size:12px}
+      .sign div{width:30%;text-align:center;border-top:1px solid #126b45;padding-top:6px}
+      @media print{body{padding:0}}
+      @media(max-width:600px){body{padding:14px}.info,.kpi{flex-direction:column}.sign{gap:1.5rem}}
     </style></head><body>
     <header>
-      <h1>${DB.config.ecole}</h1>
-      <h2>${DB.config.ville} — Bulletin de notes · ${currentPeriode}</h2>
+      <h1>${escapeHtml(DB.config.ecole)}</h1>
+      <h2>${escapeHtml(DB.config.ville)} — Bulletin de notes · ${currentPeriode}</h2>
     </header>
     <div class="info">
-      <div><b>Élève :</b> ${el.prenoms} ${el.nom}<br/><b>Matricule :</b> ${el.matricule}</div>
-      <div><b>Classe :</b> ${classe ? classe.nom : '—'}<br/><b>Année :</b> 2025-2026</div>
+      <div><b>Élève :</b> ${escapeHtml(el.prenoms)} ${escapeHtml(el.nom)}<br/><b>Matricule :</b> ${escapeHtml(el.matricule)}</div>
+      <div><b>Classe :</b> ${escapeHtml(classe ? classe.nom : '—')}<br/><b>Année :</b> 2025-2026</div>
     </div>
-    <table><thead><tr><th>Matière</th><th>Coef</th><th>Moyenne /20</th><th>Total (moy×coef)</th></tr></thead>
-    <tbody>${rows}</tbody></table>
+    <table><thead><tr><th>Matière</th><th>Coef.</th><th>Moyenne /20</th><th>Total pondéré</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="4">Aucune note disponible pour cette période.</td></tr>'}</tbody></table>
     <div class="kpi">
       <div><b>Moyenne générale :</b> ${fmt(moy)} / 20</div>
-      <div><b>Rang :</b> ${rg ? rg.rang + 'ᵉ / ' + rg.total : '—'}</div>
-      <div><b>Mention :</b> ${mt.label}</div>
+      <div><b>Rang :</b> ${rg ? `${rg.rang}ᵉ / ${rg.total}` : '—'}</div>
+      <div><b>Mention :</b> ${escapeHtml(mt.label)}</div>
     </div>
     <div class="sign">
       <div>Le professeur principal</div>
@@ -1044,7 +1190,12 @@ function printBulletin(){
   setTimeout(() => w.print(), 400);
 }
 
-function logoutStudent(){ currentStudent = null; openStudent(); }
+function logoutStudent(){
+  currentStudent = null;
+  currentStudentView = 'grades';
+  currentPeriode = 'T1';
+  openStudent();
+}
 
 /* =========================================================
    ESPACE PROFESSEUR
