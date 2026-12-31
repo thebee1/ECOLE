@@ -1043,12 +1043,12 @@ function studentEnrollmentFormHtml(){
       <div class="login-main">
         <h3>Activer mon espace</h3>
         <p class="login-subtitle">Saisissez les informations de votre dossier scolaire.</p>
-        <div class="notice">Les comptes élèves utilisent une adresse technique qui ne reçoit pas de courriel. Dans Supabase, la confirmation d’adresse e-mail doit être désactivée pour permettre leur activation.</div>
+        <div class="notice">Votre lien personnel suffit pour activer le compte. Aucun courriel de confirmation ne sera demandé.</div>
         <form class="form" id="student-enrollment-form">
           <div class="field"><label for="enroll-name">Nom complet</label><input required id="enroll-name" name="name" autocomplete="name" maxlength="250" placeholder="Ex. Awa Koné" /></div>
           <div class="field"><label for="enroll-matricule">Matricule</label><input required id="enroll-matricule" name="matricule" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Votre matricule" /></div>
-          <div class="field"><label for="enroll-password">Créer un mot de passe (8 caractères minimum)</label><input required id="enroll-password" name="password" type="password" autocomplete="new-password" minlength="8" /></div>
-          <div class="field"><label for="enroll-confirm">Confirmer le mot de passe</label><input required id="enroll-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" /></div>
+          <div class="field"><label for="enroll-password">Créer un mot de passe (8 caractères minimum)</label><input required id="enroll-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" /></div>
+          <div class="field"><label for="enroll-confirm">Confirmer le mot de passe</label><input required id="enroll-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" /></div>
           <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
           <button class="btn btn-primary" type="submit">Activer mon compte <span aria-hidden="true">→</span></button>
         </form>
@@ -1111,16 +1111,20 @@ document.getElementById('student-overlay').addEventListener('submit', async e =>
     const token = new URLSearchParams(location.search).get('enroll');
     if (!token) throw new Error('Le lien d’activation est incomplet. Demandez-en un nouveau à l’établissement.');
     if (password !== form.elements.namedItem('confirm').value) throw new Error('Les deux mots de passe ne correspondent pas.');
-    const email = await studentAuthEmail(matricule);
-    const { data, error } = await requireSupabase().auth.signUp({
-      email,
-      password,
-      options: { data: { account_type: 'student', invite_token: token, full_name: name } }
+    const client = requireSupabase();
+    const registration = await window.completeSchoolAccountRegistration({
+      type: 'student',
+      token,
+      fullName: name,
+      matricule,
+      password
+    });
+    const { data, error } = await client.auth.signInWithPassword({
+      email: registration.email,
+      password
     });
     if (error) throw error;
-    if (!data.session || !data.user) {
-      throw new Error('La confirmation par e-mail est active. Le lien a peut-être été consommé : demandez à la direction de vérifier le compte dans Supabase, de désactiver cette confirmation et de créer un nouveau lien d’activation.');
-    }
+    if (!data.session || !data.user) throw new Error('Le compte a été créé, mais la connexion n’a pas abouti. Connectez-vous avec votre nom, matricule et mot de passe.');
     await completeStudentSignIn(data.user, name, matricule);
     history.replaceState({}, document.title, location.pathname);
   } catch (error) {
